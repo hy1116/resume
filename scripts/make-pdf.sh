@@ -1,5 +1,6 @@
 #!/bin/sh
-# 이력서 사이트를 PDF 두 개로 만든다: 최현영_이력서.pdf(이력서·자기소개서·경력기술서), 최현영_포트폴리오.pdf
+# 이력서 사이트를 PDF 하나로 만든다: 최현영_이력서.pdf
+# (이력서·자기소개서·경력기술서, 끝에 포트폴리오 요약: 한 줄 설명과 링크)
 # 사용법 (프로젝트 루트에서): sh scripts/make-pdf.sh [출력 폴더]   (기본 ~/Downloads/resume-pdf)
 #
 # 작업 폴더의 코드로 jar 를 빌드해 빈 포트에 잠깐 띄우고, 헤드리스 크롬으로 각 페이지를 찍어 macOS PDFKit 으로 합친다.
@@ -62,10 +63,8 @@ done
 
 mkdir -p "$WORK/pages" "$OUT"
 node "$REPO/scripts/pdf/print.mjs" "$DEBUG_PORT" "$WORK/pages" "http://localhost:$APP_PORT" "$PUBLIC_ORIGIN" "$KEY" \
-    1-resume=/ 2-introduction=/introduction 3-career=/career \
-    4-portfolio=/portfolio 5-stocksense=/portfolio/stocksense 6-apiverse=/portfolio/apiverse 7-valley-log=/portfolio/valley-log
+    1-resume=/ 2-introduction=/introduction 3-career=/career 4-portfolio=/portfolio=summary
 
 P="$WORK/pages"
-swift "$REPO/scripts/pdf/merge.swift" "$OUT/최현영_이력서.pdf" "$P/1-resume.pdf" "$P/2-introduction.pdf" "$P/3-career.pdf"
-swift "$REPO/scripts/pdf/merge.swift" "$OUT/최현영_포트폴리오.pdf" "$P/4-portfolio.pdf" "$P/5-stocksense.pdf" "$P/6-apiverse.pdf" "$P/7-valley-log.pdf"
+swift "$REPO/scripts/pdf/merge.swift" "$OUT/최현영_이력서.pdf" "$P/1-resume.pdf" "$P/2-introduction.pdf" "$P/3-career.pdf" "$P/4-portfolio.pdf"
 echo "[pdf] 완료: $OUT"
