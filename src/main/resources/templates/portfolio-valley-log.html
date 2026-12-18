@@ -86,6 +86,8 @@
                 <div class="tech-title">AI</div>
                 <div class="tech-badges">
                     <span class="badge badge-highlight">Claude Code</span>
+                    <span class="badge">Harness Engineering</span>
+                    <span class="badge">Hooks / Skills</span>
                 </div>
             </div>
         </div>
@@ -101,12 +103,17 @@
     </section>
 
     <section>
-        <h2>AI로 개발한 방식</h2>
+        <h2>하네스 엔지니어링: AI가 혼자 일할 수 있는 환경 만들기</h2>
+        <div class="content">
+            <p>코드를 직접 쓰는 대신, AI 코딩 에이전트(Claude Code)가 실수 없이 혼자 일할 수 있도록 <strong>하네스</strong>를 설계했습니다. 하네스는 모델을 감싸 도구, 권한, 규칙, 검사를 제공하는 실행 환경입니다. 규칙은 문서로 알려 주고, 어기면 안 되는 것은 기계적으로 막고, 결과는 자동으로 검증하게 했습니다.</p>
+        </div>
         <ul class="project-bullets">
-            <li>저장소의 <code>CLAUDE.md</code>에 아키텍처, 작업 규칙, 배포 방식을 적어 두고 여러 컴퓨터의 AI 에이전트가 같은 규칙으로 작업</li>
-            <li>단계마다 테스트&middot;빌드&middot;린트를 통과하면 AI가 직접 커밋하고 <code>main</code>에 푸시, 웹훅으로 수 분 안에 운영 배포</li>
-            <li>이용자 피드백을 읽고 원인 분석, 수정, 배포 확인, 답장 초안까지 이어지는 과정을 에이전트 스킬로 자동화</li>
-            <li>게임이 설치된 PC에서만 가능한 작업(모드 빌드, 카탈로그 생성)은 TODO로 넘겨 컴퓨터 사이에서 작업을 이어감</li>
+            <li><strong>규칙 문서:</strong> 루트 <code>CLAUDE.md</code>에 아키텍처, 데이터 흐름, 작업 규칙, 배포 방식을 적고, <code>mod/</code>&middot;<code>frontend/</code>에는 그 폴더에서만 필요한 규칙을 나눠 두어 필요한 맥락만 읽히게 함</li>
+            <li><strong>권한과 차단:</strong> 팀 공유 <code>settings.json</code>에는 검사용 명령만 허용하고, 배포된 Flyway 마이그레이션을 고치려 하면 PreToolUse 훅이 막아 서버가 뜨지 않는 사고를 원천 차단</li>
+            <li><strong>반복 절차의 스킬화:</strong> 이용자 피드백 처리(<code>/handle-feedback</code>: 원인 분석 &rarr; 수정 &rarr; 배포 확인 &rarr; 답장 초안), 모드 배포(<code>/release-mod</code>: 버전 올리기 &rarr; 빌드 &rarr; 게임 시험 &rarr; 공지 &rarr; 배포 확인)를 정해진 순서로 수행</li>
+            <li><strong>자동 검증 루프:</strong> 단계마다 Testcontainers 기반 서버 테스트, 타입 체크, 린트를 통과해야 AI가 커밋&middot;푸시하고, 웹훅으로 수 분 안에 배포된 뒤 <code>/actuator/info</code>의 커밋으로 배포를 스스로 확인</li>
+            <li><strong>여러 에이전트의 협업:</strong> 여러 컴퓨터의 에이전트가 git만 공유하므로 세션 시작 훅이 원격과의 차이와 다른 세션의 미완료 작업을 알려 주고, 게임이 있는 PC에서만 가능한 일은 <code>TODO.md</code>로 넘겨 이어 받게 함</li>
+            <li><strong>운영 피드백:</strong> 모드 오류 자동 보고, 피드백, 접근 로그를 운영자 사이트에 모아 다음 작업의 입력으로 사용</li>
         </ul>
     </section>
 </div>
