@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>최현영 - Valley Log</title>
+    <link rel="icon" th:href="@{/favicon.svg(v=${assetVersion})}" type="image/svg+xml">
+    <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+    <link rel="apple-touch-icon" th:href="@{/apple-touch-icon.png}">
+    <th:block th:replace="~{fragments/font :: font}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/main.css(v=${assetVersion})}">
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: nav(active='portfolio')}"></div>
+
+<div class="page-body">
+<div class="container">
+    <a class="detail-back-link" href="/portfolio">&larr; 포트폴리오 목록으로</a>
+
+    <img class="detail-hero-image" th:src="@{/images/valley-log-sample.png(v=${assetVersion})}" width="1280" height="770" fetchpriority="high" alt="Valley Log 미리보기">
+
+    <div class="detail-title">Valley Log</div>
+    <p class="detail-tagline">게임 모드가 보내는 농장 상태를 실시간으로 보여 주는 스타듀밸리 진행도 대시보드</p>
+    <p class="ai-notice"><strong>100% AI로 진행한 프로젝트</strong> &mdash; 기획 방향과 판단만 사람이 맡고, 설계&middot;코드&middot;테스트&middot;배포 스크립트&middot;문서까지 모두 AI 코딩 에이전트(Claude Code)가 작성했습니다.</p>
+    <div class="portfolio-card-links detail-links">
+        <a class="portfolio-link" href="https://valleylog.hypepia.com" target="_blank" rel="noopener">사이트 바로가기 ↗</a>
+        <a class="portfolio-link portfolio-link-secondary" href="https://github.com/hy1116/valley-log" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+
+    <section>
+        <h2>주요 기능</h2>
+        <ul class="project-bullets">
+            <li>모드만 넣으면 설정 없이 연동: 농장마다 연동 정보가 미리 들어간 모드 zip을 내려 주고, 게임에서 F8을 누르면 내 대시보드가 열림</li>
+            <li>WebSocket(STOMP)으로 게임 속 변화가 새로고침 없이 대시보드에 바로 반영</li>
+            <li>퀘스트&middot;박물관&middot;마을회관&middot;요리&middot;제작&middot;물고기&middot;업적 등 20여 개 탭의 진행도, 캘린더, 성장 그래프</li>
+            <li>모드 없이도 세이브 파일 업로드로 진행도 확인</li>
+            <li>계정 없는 공유: 농장 링크 하나로 친구에게 읽기 전용 공유, 주인만 쓰는 탭 비공개 설정</li>
+            <li>목표, 방명록, 댓글, 공략 게시판, 피드백 등 이용자 참여 기능과 운영자 전용 사이트</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>기술 스택</h2>
+        <div class="content">
+            <div class="tech-category">
+                <div class="tech-title">Backend</div>
+                <div class="tech-badges">
+                    <span class="badge badge-highlight">Java 21</span>
+                    <span class="badge badge-highlight">Spring Boot 4</span>
+                    <span class="badge">WebSocket (STOMP)</span>
+                    <span class="badge">Flyway</span>
+                    <span class="badge">Testcontainers</span>
+                </div>
+            </div>
+            <div class="tech-category">
+                <div class="tech-title">Storage</div>
+                <div class="tech-badges">
+                    <span class="badge">PostgreSQL</span>
+                </div>
+            </div>
+            <div class="tech-category">
+                <div class="tech-title">Game Mod</div>
+                <div class="tech-badges">
+                    <span class="badge badge-highlight">C#</span>
+                    <span class="badge">SMAPI 4</span>
+                    <span class="badge">.NET</span>
+                </div>
+            </div>
+            <div class="tech-category">
+                <div class="tech-title">Frontend</div>
+                <div class="tech-badges">
+                    <span class="badge">React 19</span>
+                    <span class="badge">TypeScript</span>
+                    <span class="badge">Vite</span>
+                </div>
+            </div>
+            <div class="tech-category">
+                <div class="tech-title">Infra</div>
+                <div class="tech-badges">
+                    <span class="badge">Cloudflare Tunnel / Access</span>
+                    <span class="badge">GitHub Webhook 자동 배포</span>
+                </div>
+            </div>
+            <div class="tech-category">
+                <div class="tech-title">AI</div>
+                <div class="tech-badges">
+                    <span class="badge badge-highlight">Claude Code</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>아키텍처</h2>
+        <div class="content">
+            <p><strong>데이터 흐름:</strong> 게임 모드(또는 업로드한 세이브 파일)가 농장 스냅샷을 만들어 서버로 보내면, 서버는 더 새로운 스냅샷일 때만 원자적으로 저장하고 커밋 뒤에 STOMP로 구독 중인 대시보드에 밀어 줍니다. 대시보드는 재연결할 때마다 REST 조회와 합쳐 빠진 변경이 없게 합니다.</p>
+            <p><strong>진행도는 저장하지 않고 읽을 때 계산:</strong> 게임 파일에서 생성한 카탈로그와 스냅샷을 비교해 진행도를 계산하므로, 카탈로그나 계산 로직을 고치면 기존 농장에도 바로 반영됩니다.</p>
+            <p><strong>계정 없는 권한 모델:</strong> 농장 ID는 공개 읽기 링크, 쓰기는 해시로만 저장하는 인제스트 토큰으로 구분하고, 본문을 읽기 전에 인터셉터에서 인증합니다.</p>
+        </div>
+    </section>
+
+    <section>
+        <h2>AI로 개발한 방식</h2>
+        <ul class="project-bullets">
+            <li>저장소의 <code>CLAUDE.md</code>에 아키텍처, 작업 규칙, 배포 방식을 적어 두고 여러 컴퓨터의 AI 에이전트가 같은 규칙으로 작업</li>
+            <li>단계마다 테스트&middot;빌드&middot;린트를 통과하면 AI가 직접 커밋하고 <code>main</code>에 푸시, 웹훅으로 수 분 안에 운영 배포</li>
+            <li>이용자 피드백을 읽고 원인 분석, 수정, 배포 확인, 답장 초안까지 이어지는 과정을 에이전트 스킬로 자동화</li>
+            <li>게임이 설치된 PC에서만 가능한 작업(모드 빌드, 카탈로그 생성)은 TODO로 넘겨 컴퓨터 사이에서 작업을 이어감</li>
+        </ul>
+    </section>
+</div>
+</div>
+
+</body>
+</html>

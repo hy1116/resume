@@ -30,11 +30,13 @@ public class ServiceStatusController {
     public ServiceStatusController(
             @Value("${resume.status.stocksense-url}") String stocksenseUrl,
             @Value("${resume.status.apiverse-url}") String apiverseUrl,
+            @Value("${resume.status.valleylog-url}") String valleylogUrl,
             @Value("${resume.status.puzzle-urls}") List<String> puzzleUrls) {
         this.webClient = WebClient.create();
         this.targets = new LinkedHashMap<>();
         this.targets.put("stocksense", List.of(stocksenseUrl));
         this.targets.put("apiverse", List.of(apiverseUrl));
+        this.targets.put("valleylog", List.of(valleylogUrl));
         this.targets.put("puzzle", puzzleUrls);
         this.cachedStatus = checkAll().cache(CACHE_TTL);
     }

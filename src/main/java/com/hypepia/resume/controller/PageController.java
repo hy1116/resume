@@ -35,4 +35,9 @@ public class PageController {
     public String apiverse() {
         return "portfolio-apiverse";
     }
+
+    @GetMapping("/portfolio/valley-log")
+    public String valleyLog() {
+        return "portfolio-valley-log";
+    }
 }

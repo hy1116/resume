@@ -28,6 +28,7 @@ public class AccessLogFilter implements WebFilter {
             "/portfolio", "포트폴리오",
             "/portfolio/stocksense", "포트폴리오 - StockSense",
             "/portfolio/apiverse", "포트폴리오 - APIverse",
+            "/portfolio/valley-log", "포트폴리오 - Valley Log",
             "/locked", "잠금 화면"
     );
 
