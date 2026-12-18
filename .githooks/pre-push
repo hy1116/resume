@@ -1,8 +1,43 @@
 #!/bin/sh
-# 푸시 전 전체 테스트 (deploy.sh 는 테스트 없이 bootJar 만 하므로 여기서 막는다)
-# 켜기: git config core.hooksPath .githooks / 건너뛰기: git push --no-verify
+# 푸시 전 전체 테스트, 그리고 master 푸시가 끝나면 자동 배포
+# 켜기: git config core.hooksPath .githooks / 건너뛰기: git push --no-verify (이때는 배포도 하지 않는다)
+#
+# 배포는 사이트를 띄우는 Mac(LaunchAgent com.hypepia.resume 가 있는 컴퓨터)에서만 한다.
+# 훅은 푸시 전에 실행되므로, 푸시가 성공해 origin/master 가 그 커밋으로 바뀌는 것을
+# 백그라운드에서 기다렸다가 deploy.sh 를 실행한다. 푸시가 실패하면 배포하지 않는다.
+# 배포 기록: ~/Library/Logs/resume-deploy.log
+
+remote="$1"
+deploy_rev=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/master" ] && [ "$local_sha" != "0000000000000000000000000000000000000000" ]; then
+        deploy_rev="$local_sha"
+    fi
+done
+
 echo "[pre-push] 테스트 실행 중..."
-if ! ./gradlew -q test; then
+if ! sh ./gradlew -q test; then
     echo "[pre-push] 테스트가 실패해서 푸시를 중단했습니다."
     exit 1
 fi
+
+if [ -n "$deploy_rev" ] && launchctl print "gui/$(id -u)/com.hypepia.resume" >/dev/null 2>&1; then
+    repo=$(pwd)
+    log="$HOME/Library/Logs/resume-deploy.log"
+    echo "[pre-push] 푸시가 끝나면 배포합니다 (기록: $log)"
+    nohup sh -c '
+        repo="$1"; remote="$2"; rev="$3"
+        i=0
+        while [ $i -lt 300 ]; do
+            if [ "$(git -C "$repo" rev-parse -q --verify "refs/remotes/$remote/master")" = "$rev" ]; then
+                echo "=== $(date "+%F %T") 배포 시작"
+                if sh "$repo/deploy.sh" "$rev"; then echo "=== 성공"; else echo "=== 실패"; fi
+                exit 0
+            fi
+            sleep 1; i=$((i + 1))
+        done
+        echo "=== $(date "+%F %T") $rev 푸시가 끝나지 않아 배포하지 않음"
+    ' deploy "$repo" "$remote" "$deploy_rev" >>"$log" 2>&1 </dev/null &
+fi
+
+exit 0
